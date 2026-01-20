@@ -1,54 +1,48 @@
-# Tally Agent
+# Tally Agent & Cloud Sync Service
 
-A local integration agent that bridges Tally ERP with external applications through REST API endpoints. This service runs on your machine and communicates with Tally's ODBC server to retrieve and expose Tally data in a standardized format.
+A Node.js service that acts as a bridge between Tally accounting software and cloud integration platforms. This agent retrieves data from Tally via its ODBC interface and provides RESTful endpoints for cloud synchronization.
 
-## Overview
+## Features
 
-Tally Agent is a Node.js-based service that:
-- Provides REST API endpoints to query and retrieve Tally ERP data
-- Connects to Tally's ODBC server running on port 9000
-- Exports Tally data in XML format for external integrations
-- Supports multiple data sources and query types for flexible data retrieval
-- Maintains activity logs for debugging and monitoring
-- Includes health check endpoints for service monitoring
+- Health check endpoint for service monitoring
+- Retrieve companies from Tally
+- Retrieve ledgers from Tally
+- Automatic Tally connection detection with retry logic
+- Background sync monitoring
+- File-based logging
+- Modular and organized code structure
+- Clean, maintainable codebase
 
 ## Prerequisites
-
-Before running this project, ensure you have:
-- Node.js (v14 or higher) installed on your machine
-- Tally ERP (with ODBC server enabled on port 9000)
-- npm (Node Package Manager)
-
-## Installation
-
-1. Clone the repository:
+:
 ```bash
 git clone https://github.com/vickypandey14/tally-data-bridge-service.git
 cd tally-data-bridge-service
 ```
 
+Before running this project, ensure you have:
+- Node.js 22 or higher
+- npm (Node Package Manager)
+- Tally ERP with ODBC server enabled on port 9000
+
+## Installation
+
+1. Clone the repository
 2. Install dependencies:
 ```bash
 npm install
 ```
 
-## Running the Service
+## Usage
 
-Start the Tally Agent service:
+### Development
+```bash
+npm run dev
+```
+
+### Production
 ```bash
 npm start
-```
-
-The agent will start on port 4545 and automatically attempt to connect to your Tally instance. You should see output similar to:
-```
-==================================================
-          TALLY AGENT & CLOUD SYNC SERVICE        
-==================================================
-
- [INFO] Agent Server Initialized
- [INFO] Listening on http://127.0.0.1:4545
- [WAIT] Attempting to warm up connection with Tally...
- [SUCCESS] Connected to Tally successfully!
 ```
 
 ## API Endpoints
@@ -66,48 +60,63 @@ The agent will start on port 4545 and automatically attempt to connect to your T
 
 ## Supported Query Types
 
-The agent supports querying various Tally data sources including:
-- Masters (Companies, Ledgers, Cost Centers, Stock Items)
-- Transactions (Vouchers, Invoices, Purchase Orders)
-- Reports and Analytics
-- Customizable ODBC-based queries
+```
+GET /health
+```
+Returns: `{ status: 'Agent running' }`
 
-New endpoints can be easily added by extending the API routes in `index.js`.
+### Fetch Companies
+```
+POST /tally/companies
+```
+Returns: XML response from Tally containing all companies
 
-## Configuration
+### Fetch Ledgers
+```
+POST /tally/ledger
+```
+Request body:
+```json
+{
+  "company": "Company Name"
+}
+```
+Returns: XML response from Tally containing ledgers
+Configuration constants can be found in `src/constants/index.js`:
 
-The service logs all activities to a file located at:
-- Windows: `%APPDATA%\TallyAgent\agent.log`
+- `TALLY_URL`: Tally ODBC server URL (default: `http://localhost:9000`)
+- `PORT`: Server port (default: `4545`)
+- `HOST`: Server host (default: `127.0.0.1`)
+- `SYNC_INTERVAL`: Background sync interval in milliseconds (default: 1 hour)
+- `TALLY_TIMEOUT`: Connection timeout for Tally requests (default: 2000ms)
 
-## Building Executable
+## Logging
 
-To create a standalone Windows executable:
+Application logs are stored in:
+- Windows: `%APPDATA%/TallyAgent/agent.log`
+- Unix: `./TallyAgent/agent.log`
+
+## Requirements
+
+- Node.js 18+
+- Tally with ODBC Server enabled on port 9000
+
+## Dependencies
+
+- **express**: Web framework
+- **body-parser**: Middleware for parsing JSON
+- **axios**: HTTP client for API requests
+- **chalk**: Terminal color output
+- **xml2js**: XML parsing (included for future enhancements)
+
+## Build
+
+To create a standalone executable for Windows:
 ```bash
 npm run build
 ```
 
-This generates `tally-agent.exe` that can be run without Node.js installed.
-
-## Troubleshooting
-
-If you see the error "Could not connect to Tally":
-1. Verify Tally is running on your machine
-2. Ensure ODBC server is enabled in Tally settings
-3. Confirm Tally is listening on port 9000
-4. Check Windows Firewall isn't blocking port 9000
-
-The service will automatically retry the connection every 5 seconds.
-
-## Project Structure
-
-```
-tally-agent/
-  index.js           - Main application file
-  package.json       - Project dependencies and metadata
-  .gitignore         - Files to exclude from git
-  README.md          - This file
-  agent.log          - Application logs (generated at runtime)
-```
+This generates `tally-agent.exe` (requires `pkg` to be installed globally)
 
 ## License
 
@@ -115,4 +124,8 @@ ISC
 
 ## Author
 
-Vivek Chandra Pandey - ByteWebster
+**Vivek Chandra Pandey** - ByteWebster
+
+### Connect with me:
+- GitHub: [@vickypandey14](https://github.com/vickypandey14)
+- Project: [Tally Data Bridge Service](https://github.com/vickypandey14/tally-data-bridge-service)
